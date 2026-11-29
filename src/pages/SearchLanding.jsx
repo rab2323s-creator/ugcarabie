@@ -47,7 +47,7 @@ export default function SearchLanding(){
    </aside>
   </div>
   <section className="seo-bottom-cta">
-   <div><h2>ابدأ خطوتك مع UGC Arabie</h2><p>تعرّف على المبدعين والحملات الحقيقية المتاحة في المنصة.</p></div>
+   <div>{page===seoPages['/for-brands']?<><h2>جاهز لطلب فيديوهات UGC لعلامتك التجارية؟</h2><p>أنشئ حساب شركة وانشر حملة بالمخرجات والميزانية التي تناسبك.</p></>:<><h2>ابدأ خطوتك مع UGC Arabie</h2><p>تعرّف على المبدعين والحملات الحقيقية المتاحة في المنصة.</p></>}</div>
    <div className="seo-actions">{page.actions.map((a,i)=><Link key={a.href} to={a.href} className={i===0?'btn btn-white':'btn btn-outline-white'}>{a.label}<ArrowLeft size={17}/></Link>)}</div>
   </section>
  </article>
