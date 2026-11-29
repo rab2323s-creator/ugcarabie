@@ -42,6 +42,18 @@ try {
             const links=await campaigns.locator('.campaign-title-link').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
             if(links.length>6||links.length!==new Set(links).size||links.some(h=>!/^\/campaigns\/[a-z0-9-]+\/$/i.test(h)))throw new Error('Invalid featured campaigns');
             if(await campaigns.locator('.seo-featured-action a').getAttribute('href')!=='/campaigns/')throw new Error('Campaigns CTA missing');
+            await page.waitForFunction(()=>{
+              const script=document.getElementById('seo-structured-data');
+              if(!script)return false;
+              const graph=JSON.parse(script.textContent)['@graph'];
+              const actual=Array.from(document.querySelectorAll('.seo-featured-campaigns .campaign-title-link'),el=>el.getAttribute('href'));
+              const listed=(graph.find(n=>n['@type']==='ItemList')?.itemListElement||[]).map(n=>new URL(n.item.url).pathname);
+              return graph.some(n=>n['@type']==='CollectionPage')&&graph.some(n=>n['@type']==='BreadcrumbList')&&JSON.stringify(actual)===JSON.stringify(listed)
+            },null,{timeout:15000});
+            if(await page.locator('.seo-faq-item').count()!==10)throw new Error('Creator FAQ count');
+            for(const country of ['السعودية','الإمارات','مصر']){
+              if(await page.getByRole('link',{name:'شاهد فرص UGC في '+country}).count()!==1)throw new Error('Country link missing '+country);
+            }
             if(await page.locator('h1').innerText()!=='ابدأ العمل كصانع محتوى UGC وتقدّم لحملات العلامات التجارية')throw new Error('Creator H1 mismatch');
             if(await page.locator('table.seo-price-table tbody tr').count()!==4)throw new Error('Creator income examples missing');
             if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw new Error('Creator landing horizontal overflow');

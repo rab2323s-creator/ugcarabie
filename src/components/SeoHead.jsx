@@ -3,6 +3,8 @@ import {useLocation} from 'react-router-dom'
 import {supabase} from '../lib/supabase'
 import {seoPages} from '../lib/seoContent'
 import {brandLandingSchema,fetchFeaturedCreators} from '../lib/brandSchema'
+import {creatorLandingSchema} from '../lib/creatorSchema'
+import {selectFeaturedCampaigns,fetchFeaturedCampaigns} from '../lib/featuredCampaigns'
 import {homepageSeo} from '../lib/homeSeo'
 import {managedCampaigns} from '../lib/managedCampaigns'
 import {blogArticles,blogInfo,findBlogArticle,articleSchema,blogListingSchema} from '../lib/blogContent'
@@ -85,6 +87,10 @@ export default function SeoHead(){
     const update=rows=>{if(active)apply(path,{title:entry.title,description:entry.description,structured:brandLandingSchema(entry,rows)})}
     update([])
     fetchFeaturedCreators(supabase).then(update,()=>{})
+   }else if(path==='/for-creators'){
+    const update=rows=>{if(active)apply(path,{title:entry.title,description:entry.description,structured:creatorLandingSchema(entry,rows)})}
+    update(selectFeaturedCampaigns())
+    fetchFeaturedCampaigns(supabase).then(update,()=>{})
    }else{
    apply(path,{title:entry.title,description:entry.description,structured:{'@type':'WebPage',name:entry.title,url:canonical(path),description:entry.description,inLanguage:'ar'}})
    }

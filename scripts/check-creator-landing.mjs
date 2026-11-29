@@ -20,3 +20,26 @@ for(const href of links)await fs.access('dist'+href+'index.html')
 const selected=selectFeaturedCampaigns([{id:'draft-test',status:'draft',title:'draft'},{id:'public-test',status:'published',title:'public'}])
 assert.ok(!selected.some(c=>c.id==='draft-test'))
 console.log('PASS: creator landing metadata, published campaigns and income arithmetic')
+
+const schema=JSON.parse(html.match(/<script id="seo-structured-data" type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph']
+const node=t=>schema.find(n=>n['@type']===t)
+for(const t of ['Organization','WebSite','CollectionPage','BreadcrumbList'])assert.equal(schema.filter(n=>n['@type']===t).length,1,t)
+assert.equal(node('CollectionPage').breadcrumb['@id'],node('BreadcrumbList')['@id'])
+assert.deepEqual(node('BreadcrumbList').itemListElement.map(n=>n.position),[1,2])
+assert.equal(node('BreadcrumbList').itemListElement[1].item,'https://ugcarabie.com/for-creators/')
+assert.equal(Boolean(node('ItemList')),Boolean(links.length))
+if(links.length){
+ assert.equal(node('CollectionPage').mainEntity['@id'],node('ItemList')['@id'])
+ assert.deepEqual(node('ItemList').itemListElement.map(n=>new URL(n.item.url).pathname),links)
+ assert.deepEqual(node('ItemList').itemListElement.map(n=>n.position),links.map((_,i)=>i+1))
+}
+assert.ok(!node('JobPosting'),'Independent campaigns are not employment listings')
+const regional=entry.sections.find(s=>s.title==='فرص عمل UGC في السعودية والإمارات ومصر')
+assert.equal(regional.items.length,3)
+for(const country of ['السعودية','الإمارات','مصر']){
+ assert.ok(html.includes('<h3>فرص عمل UGC في '+country+'</h3>'))
+ assert.ok(html.includes('href="/campaigns/?country='+encodeURIComponent(country)+'"'))
+}
+assert.equal(entry.faq.length,10)
+for(const q of entry.faq)assert.ok(html.includes('<h3>'+q.question+'</h3>'))
+console.log('PASS: creator geography, FAQs, breadcrumb and campaign list schema')

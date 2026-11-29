@@ -12,6 +12,7 @@ import { homepageSeo } from '../src/lib/homeSeo.js'
 import { legalDocs, legalInfo } from '../src/lib/legalContent.js'
 import { managedCampaigns, campaignInquiryLink } from '../src/lib/managedCampaigns.js'
 import {selectFeaturedCampaigns} from '../src/lib/featuredCampaigns.js'
+import {creatorLandingSchema} from '../src/lib/creatorSchema.js'
 import { blogArticles, blogInfo, blogPath } from '../src/lib/blogContent.js'
 import { toolsCatalog,toolPath,toolsUpdated } from '../src/lib/toolsCatalog.js'
 import {resourceGroups,campaignResources,publicHref} from '../src/lib/internalResources.js'
@@ -147,8 +148,8 @@ for(const [pathname,content] of Object.entries(seoPages)){
   title:content.title,
   description:content.description,
   heading:content.heading,
-  body:(pathname==='/for-brands'?'<nav class="seo-breadcrumb" aria-label="مسار التصفح"><a href="/">الرئيسية</a><span aria-hidden="true"> / </span><span aria-current="page">'+esc(content.eyebrow)+'</span></nav>':'')+'<p>'+esc(content.lead)+'</p>'+links+featuredHtml+campaignFeatureHtml+sections+questions,
-  structured:pathname==='/for-brands'?brandLandingSchema(content,featuredRows):{'@type':'WebPage',url:url(pathname),name:content.title,description:content.description,inLanguage:'ar',
+  body:((pathname==='/for-brands'||pathname==='/for-creators')?'<nav class="seo-breadcrumb" aria-label="مسار التصفح"><a href="/">الرئيسية</a><span aria-hidden="true"> / </span><span aria-current="page">'+esc(content.eyebrow)+'</span></nav>':'')+'<p>'+esc(content.lead)+'</p>'+links+featuredHtml+campaignFeatureHtml+sections+questions,
+  structured:pathname==='/for-brands'?brandLandingSchema(content,featuredRows):pathname==='/for-creators'?creatorLandingSchema(content,campaignRows):{'@type':'WebPage',url:url(pathname),name:content.title,description:content.description,inLanguage:'ar',
     isPartOf:{'@id':website['@id']},about:org}
  })
 }

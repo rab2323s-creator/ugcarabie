@@ -61,6 +61,7 @@ for(const article of blogArticles){
  }
  assert.equal(Boolean(post.image),ready,'Image schema must match actual file')
  assert.ok(html.includes('href="/blog/"')&&html.includes('id="article-related"'),'Internal links missing')
+ if(["فرص-عمل-UGC-في-الإمارات-ومصر","كيف-تصبح-صانع-محتوى-UGC-بدون-متابعين","كيف-تسوي-بورتفوليو-UGC-احترافي","كيف-تصور-فيديو-UGC-احترافي-بالجوال-من-المنزل"].includes(article.slug))assert.ok(/<p>[^<]*<a href="\/for-creators\/">[^<]+<\/a>[^<]*<\/p>/.test(html),'Contextual creator landing link missing '+article.slug)
  if(['أسعار-فيديوهات-UGC-في-السعودية','كيف-تختار-صانع-محتوى-UGC-لعلامتك','الفرق-بين-UGC-والتسويق-بالمؤثرين'].includes(article.slug))assert.ok(/<p>[^<]*<a href="\/for-brands\/">[^<]+<\/a>[^<]*<\/p>/.test(html),'Contextual brand landing link missing '+article.slug)
  console.log('PASS',article.slug,answerSections.length+' search-answer sections',words.length+' words',ready?'WebP ready':'image pending')
 }
