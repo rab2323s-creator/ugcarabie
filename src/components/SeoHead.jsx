@@ -33,7 +33,7 @@ const setMeta=(key,value,attr='name')=>{
  el.content=value
 }
 const apply=(pathname,options)=>{
- const {title,description,structured,index=true,image}=options
+ const {title,description,structured,index=true,image,shareImage}=options
  document.title=title
  setMeta('description',description)
  setMeta('robots',index?'index,follow,max-image-preview:large':'noindex,follow')
@@ -43,8 +43,16 @@ const apply=(pathname,options)=>{
  setMeta('og:site_name','UGC Arabie','property')
  setMeta('og:locale','ar_AR','property')
  setMeta('og:url',canonical(pathname),'property')
- setMeta('twitter:card','summary')
- setMeta('og:image',image&&/^https:\/\//.test(image)?image:null,'property')
+ const socialImage=shareImage?.url||image
+ const validImage=socialImage&&/^https:\/\//.test(socialImage)?socialImage:null
+ setMeta('twitter:card',shareImage&&validImage?'summary_large_image':'summary')
+ setMeta('og:image',validImage,'property')
+ setMeta('og:image:alt',shareImage&&validImage?shareImage.alt:null,'property')
+ setMeta('og:image:type',shareImage&&validImage?shareImage.type:null,'property')
+ setMeta('twitter:image',shareImage&&validImage?validImage:null)
+ setMeta('twitter:image:alt',shareImage&&validImage?shareImage.alt:null)
+ setMeta('twitter:title',shareImage&&validImage?title:null)
+ setMeta('twitter:description',shareImage&&validImage?description:null)
  let link=document.head.querySelector('link[rel="canonical"]')
  if(index){
   if(!link){link=document.createElement('link');link.rel='canonical';document.head.appendChild(link)}
@@ -88,7 +96,7 @@ export default function SeoHead(){
     update([])
     fetchFeaturedCreators(supabase).then(update,()=>{})
    }else if(path==='/for-creators'){
-    const update=rows=>{if(active)apply(path,{title:entry.title,description:entry.description,structured:creatorLandingSchema(entry,rows)})}
+    const update=rows=>{if(active)apply(path,{title:entry.title,description:entry.description,structured:creatorLandingSchema(entry,rows),shareImage:entry.shareImage})}
     update(selectFeaturedCampaigns())
     fetchFeaturedCampaigns(supabase).then(update,()=>{})
    }else{

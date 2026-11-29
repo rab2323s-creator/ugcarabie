@@ -224,6 +224,7 @@ export const seoPages = {
    ]
  },
  '/for-creators': {
+  shareImage:{"url":"https://ugcarabie.com/images/og/ugc-creator-registration-arabic.jpg","alt":"سجّل كصانع محتوى UGC مجاناً على UGC Arabie","type":"image/jpeg"},
   featuredCampaigns:{"title":"فرص عمل وحملات UGC المنشورة","description":"تصفح فرص التعاون المنشورة، وراجع البلد والتخصص والميزانية ومتطلبات الفيديو قبل التقديم.","label":"شاهد جميع حملات UGC","href":"/campaigns/"},
   eyebrow:'لصناع المحتوى العرب',
   title:"فرص عمل UGC | سجّل كصانع محتوى UGC عربي",

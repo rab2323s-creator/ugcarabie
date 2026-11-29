@@ -43,3 +43,13 @@ for(const country of ['السعودية','الإمارات','مصر']){
 assert.equal(entry.faq.length,10)
 for(const q of entry.faq)assert.ok(html.includes('<h3>'+q.question+'</h3>'))
 console.log('PASS: creator geography, FAQs, breadcrumb and campaign list schema')
+
+const share=entry.shareImage
+assert.ok(share.url.startsWith('https://ugcarabie.com/images/og/'))
+assert.ok(html.includes('<meta property="og:image" content="'+share.url+'" />'))
+assert.ok(html.includes('<meta name="twitter:image" content="'+share.url+'" />'))
+assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image" />'))
+assert.ok(html.includes('<meta property="og:image:alt" content="'+share.alt+'" />'))
+const jpeg=await fs.readFile('dist'+new URL(share.url).pathname)
+assert.ok(jpeg.length>1000&&jpeg.subarray(0,3).equals(Buffer.from([255,216,255])),'Share image must be a real JPEG')
+console.log('PASS: creator Open Graph and Twitter image, published JPEG')

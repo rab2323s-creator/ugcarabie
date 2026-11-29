@@ -65,7 +65,9 @@ const campaigns=(await allRows('campaigns',
 const indexable=[]
 function page(pathname, options={}){
  const canonical=url(pathname)
- const {title,description,heading,body='',index=true,structured=null,updatedAt=null,image=null}=options
+ const {title,description,heading,body='',index=true,structured=null,updatedAt=null,image=null,shareImage=null}=options
+ const socialImage=shareImage?.url||image
+ const validImage=socialImage&&/^https:\/\//.test(socialImage)?socialImage:null
  const metaTitle=title||'UGC Arabie'
  const metaDescription=short(description||intro)
  const hero='<section class="seo-prerender" lang="ar" dir="rtl"><div class="seo-prerender-inner"><h1>'+esc(heading||metaTitle)+'</h1><p>'+esc(metaDescription)+'</p>'+body+'</div></section>'
@@ -80,8 +82,16 @@ function page(pathname, options={}){
   '<meta property="og:title" content="'+esc(metaTitle)+'" />',
   '<meta property="og:description" content="'+esc(metaDescription)+'" />',
   '<meta property="og:url" content="'+esc(canonical)+'" />',
-  '<meta name="twitter:card" content="summary" />',
-  ...(image&&/^https:\/\//.test(image)?['<meta property="og:image" content="'+esc(image)+'" />']:[]),
+  '<meta name="twitter:card" content="'+(shareImage&&validImage?'summary_large_image':'summary')+'" />',
+  ...(validImage?['<meta property="og:image" content="'+esc(validImage)+'" />']:[]),
+  ...(shareImage&&validImage?[
+   '<meta property="og:image:type" content="'+esc(shareImage.type)+'" />',
+   '<meta property="og:image:alt" content="'+esc(shareImage.alt)+'" />',
+   '<meta name="twitter:image" content="'+esc(validImage)+'" />',
+   '<meta name="twitter:image:alt" content="'+esc(shareImage.alt)+'" />',
+   '<meta name="twitter:title" content="'+esc(metaTitle)+'" />',
+   '<meta name="twitter:description" content="'+esc(metaDescription)+'" />'
+  ]:[]),
   ...(structured?['<script id="seo-structured-data" type="application/ld+json">'+json({'@context':'https://schema.org','@graph':[org,website,...(Array.isArray(structured)?structured:[structured])]})+'</script>']:[]),
   '<style>.seo-prerender{padding:48px 24px;min-height:200px;direction:rtl}.seo-prerender-inner{max-width:960px;margin:auto}.seo-prerender h1{font-size:clamp(24px,3vw,38px)}.seo-prerender p{line-height:1.9}.seo-prerender a{color:inherit}</style>'
  ].join('\n')
@@ -148,6 +158,7 @@ for(const [pathname,content] of Object.entries(seoPages)){
   title:content.title,
   description:content.description,
   heading:content.heading,
+  shareImage:content.shareImage,
   body:((pathname==='/for-brands'||pathname==='/for-creators')?'<nav class="seo-breadcrumb" aria-label="مسار التصفح"><a href="/">الرئيسية</a><span aria-hidden="true"> / </span><span aria-current="page">'+esc(content.eyebrow)+'</span></nav>':'')+'<p>'+esc(content.lead)+'</p>'+links+featuredHtml+campaignFeatureHtml+sections+questions,
   structured:pathname==='/for-brands'?brandLandingSchema(content,featuredRows):pathname==='/for-creators'?creatorLandingSchema(content,campaignRows):{'@type':'WebPage',url:url(pathname),name:content.title,description:content.description,inLanguage:'ar',
     isPartOf:{'@id':website['@id']},about:org}

@@ -50,6 +50,12 @@ try {
               const listed=(graph.find(n=>n['@type']==='ItemList')?.itemListElement||[]).map(n=>new URL(n.item.url).pathname);
               return graph.some(n=>n['@type']==='CollectionPage')&&graph.some(n=>n['@type']==='BreadcrumbList')&&JSON.stringify(actual)===JSON.stringify(listed)
             },null,{timeout:15000});
+            const expectedShareImage='https://ugcarabie.com/images/og/ugc-creator-registration-arabic.jpg';
+            if(await page.locator('meta[property="og:image"]').getAttribute('content')!==expectedShareImage)throw new Error('Creator OG image missing');
+            if(await page.locator('meta[name="twitter:image"]').getAttribute('content')!==expectedShareImage)throw new Error('Creator Twitter image missing');
+            if(await page.locator('meta[name="twitter:card"]').getAttribute('content')!=='summary_large_image')throw new Error('Creator large image card missing');
+            const shareResponse=await page.request.get(expectedShareImage);
+            if(!shareResponse.ok()||!/^image\/jpeg/i.test(shareResponse.headers()['content-type']||''))throw new Error('Creator share image HTTP or MIME error');
             if(await page.locator('.seo-faq-item').count()!==10)throw new Error('Creator FAQ count');
             for(const country of ['السعودية','الإمارات','مصر']){
               if(await page.getByRole('link',{name:'شاهد فرص UGC في '+country}).count()!==1)throw new Error('Country link missing '+country);
