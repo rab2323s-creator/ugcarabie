@@ -60,7 +60,7 @@ jobs:
           grep -q 'https://ugcarabie.com/campaigns/ugc-beauty-sa/' dist/sitemap.xml
           grep -q 'https://ugcarabie.com/campaigns/ugc-tech-ae/' dist/sitemap.xml
           grep -q 'https://ugcarabie.com/campaigns/ugc-cafe-eg/' dist/sitemap.xml
-          grep -Fq '<h1>صناع محتوى UGC لإنتاج فيديوهات إعلانية للشركات في العالم العربي</h1>' dist/for-brands/index.html
+          grep -Fq '<h1>ابحث عن صناع محتوى UGC لإنتاج فيديوهات إعلانية لشركتك أو متجرك الإلكتروني</h1>' dist/for-brands/index.html
           grep -Fq '<title>صناع محتوى UGC عرب | تصوير ريلز وإنتاج محتوى احترافي</title>' dist/for-brands/index.html
           grep -Fq 'ابحث عن صناع محتوى UGC عرب متخصصين في تصوير ريلز احترافي' dist/for-brands/index.html
           grep -q 'فرص عمل UGC للمبدعين العرب' dist/for-creators/index.html
