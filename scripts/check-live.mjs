@@ -43,6 +43,14 @@ try {
             const featuredLinks=await featured.locator('.seo-featured-grid .creator-card').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
             if(featuredLinks.length>3||featuredLinks.some(h=>!/^\/creator\/[a-z0-9-]+\/$/i.test(h))||featuredLinks.length!==new Set(featuredLinks).size)throw new Error('Invalid featured creator profiles');
             if(await featured.locator('.seo-featured-action a').getAttribute('href')!=='/creators/')throw new Error('Featured directory link missing');
+            await page.waitForFunction(expected=>{
+              const script=document.getElementById('seo-structured-data');
+              if(!script)return false;
+              const graph=JSON.parse(script.textContent)['@graph'];
+              const list=graph.find(n=>n['@type']==='ItemList');
+              const actual=(list?.itemListElement||[]).map(n=>new URL(n.item.url).pathname);
+              return graph.some(n=>n['@type']==='Service')&&graph.some(n=>n['@type']==='BreadcrumbList')&&JSON.stringify(actual)===JSON.stringify(expected)
+            },featuredLinks,{timeout:15000});
             if(await featured.evaluate(el=>el.scrollWidth>el.clientWidth+1))throw new Error('Featured profiles horizontal overflow');
             await featured.screenshot({path:'screenshots/brand-featured-creators-'+test.name+'.png'});
             const section=page.locator('.seo-creator-services');

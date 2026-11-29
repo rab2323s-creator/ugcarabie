@@ -2,6 +2,7 @@ import {useEffect} from 'react'
 import {useLocation} from 'react-router-dom'
 import {supabase} from '../lib/supabase'
 import {seoPages} from '../lib/seoContent'
+import {brandLandingSchema,fetchFeaturedCreators} from '../lib/brandSchema'
 import {homepageSeo} from '../lib/homeSeo'
 import {managedCampaigns} from '../lib/managedCampaigns'
 import {blogArticles,blogInfo,findBlogArticle,articleSchema,blogListingSchema} from '../lib/blogContent'
@@ -80,7 +81,13 @@ export default function SeoHead(){
   }
   if(seoPages[path]){
    const entry=seoPages[path]
+   if(path==='/for-brands'){
+    const update=rows=>{if(active)apply(path,{title:entry.title,description:entry.description,structured:brandLandingSchema(entry,rows)})}
+    update([])
+    fetchFeaturedCreators(supabase).then(update,()=>{})
+   }else{
    apply(path,{title:entry.title,description:entry.description,structured:{'@type':'WebPage',name:entry.title,url:canonical(path),description:entry.description,inLanguage:'ar'}})
+   }
    return()=>{active=false}
   }
   const managed=managedCampaigns.find(c=>path==='/campaigns/'+c.id)

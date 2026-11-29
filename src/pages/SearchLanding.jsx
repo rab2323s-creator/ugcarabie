@@ -5,6 +5,7 @@ import {seoPages} from '../lib/seoContent'
 import {ResourceLink} from '../components/Resources'
 import {CreatorCard} from '../components/Cards'
 import {supabase} from '../lib/supabase'
+import {fetchFeaturedCreators} from '../lib/brandSchema'
 
 const serviceIcons={shop:ShoppingBag,video:Video,layers:Layers}
 
@@ -14,9 +15,7 @@ function FeaturedCreators({content}){
  useEffect(()=>{
   if(!supabase)return
   let active=true
-  supabase.from('creator_profiles').select('user_id,headline,niches,starting_price,profile:profiles!creator_profiles_user_id_fkey(display_name,avatar_url,country,slug,role)').eq('approved',true).order('created_at',{ascending:false}).order('user_id',{ascending:true}).limit(30).then(({data,error})=>{
-   if(active){setCreators(error?[]:(data||[]).filter(c=>c.profile?.role==='creator'&&typeof c.profile.slug==='string'&&/^[a-z0-9-]{3,100}$/i.test(c.profile.slug)).slice(0,3));setLoading(false)}
-  },()=>{if(active)setLoading(false)})
+  fetchFeaturedCreators(supabase).then(rows=>{if(active){setCreators(rows);setLoading(false)}},()=>{if(active){setCreators([]);setLoading(false)}})
   return()=>{active=false}
  },[])
  return <section className="seo-featured-creators" aria-labelledby="seo-featured-creators-title">
