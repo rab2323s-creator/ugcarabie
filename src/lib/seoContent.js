@@ -3,6 +3,7 @@ import {resources as r,publicHref} from './internalResources.js'
 // Keep every factual claim aligned with the marketplace's actual capabilities.
 export const seoPages = {
  '/for-brands': {
+   shareImage:{"url":"https://ugcarabie.com/images/og/ugc-video-services-for-brands-arabic.jpg","alt":"اطلب فيديوهات UGC لشركتك أو متجرك الإلكتروني عبر UGC Arabie","type":"image/jpeg"},
    featuredCreators:{"title":"تعرّف على صناع محتوى UGC العرب","description":"استعرض ملفات المبدعين المعتمدين وتخصصاتهم ونماذج أعمالهم لاختيار الأنسب لشركتك أو متجرك الإلكتروني.","label":"شاهد قسم المبدعين","href":"/creators/"},
    "eyebrow": "للشركات والمتاجر الإلكترونية",
    "title": "صناع محتوى UGC عرب | تصوير ريلز وإنتاج محتوى احترافي",

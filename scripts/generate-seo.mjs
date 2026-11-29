@@ -108,6 +108,7 @@ await page('/',{
  title:homepageSeo.title,
  description:homepageSeo.description,
  heading:homepageSeo.heading,
+ shareImage:homepageSeo.shareImage,
  body:'<h2>ابحث عن مبدعين وفرص UGC</h2>'+list([{href:'/creators/',title:'اكتشف صناع محتوى UGC عرب'},{href:'/campaigns/',title:'تصفح حملات وفرص UGC'},{href:'/how-it-works/',title:'كيف تعمل المنصة؟'},{href:'/for-brands/',title:'توظيف صناع محتوى UGC للشركات'},{href:'/for-creators/',title:'فرص عمل UGC للمبدعين'},{href:'/what-is-ugc/',title:'ما هو UGC؟'},{href:'/blog/',title:'مدونة UGC Arabie — أدلة المبدعين والشركات'},{href:'/tools/',title:'أدوات UGC المجانية' },...toolsCatalog.map(t=>({href:toolPath(t),title:t.title})),...blogArticles.map(a=>({href:blogPath(a)+'/',title:a.title}))]),
  structured:{'@type':'WebPage','@id':SITE+'/#home',name:'UGC Arabie — منصة صناع محتوى UGC العرب',url:SITE+'/',inLanguage:'ar',isPartOf:{'@id':website['@id']},about:org}
 })

@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {seoPages} from '../src/lib/seoContent.js'
+import {homepageSeo} from '../src/lib/homeSeo.js'
 import {brandLandingSchema,selectFeaturedCreators} from '../src/lib/brandSchema.js'
 const html=await fs.readFile('dist/for-brands/index.html','utf8')
 const raw=html.match(/<script id="seo-structured-data" type="application\/ld\+json">([\s\S]*?)<\/script>/)
@@ -37,3 +38,17 @@ const sample=[record('older'),record('latest',true,'creator','2026-02-01'),recor
 assert.deepEqual(selectFeaturedCreators(sample).map(n=>n.profile.slug),['latest','fourth','older'])
 assert.equal(brandLandingSchema(seoPages['/for-brands'],[]).some(n=>n['@type']==='ItemList'),false)
 console.log('PASS: brand WebPage, Service, BreadcrumbList and matching approved creator ItemList')
+
+for(const [file,share] of [['dist/index.html',homepageSeo.shareImage],['dist/for-brands/index.html',seoPages['/for-brands'].shareImage]]){
+ const source=await fs.readFile(file,'utf8')
+ assert.ok(source.includes('<meta property="og:image" content="'+share.url+'" />'),file+' OG image')
+ assert.ok(source.includes('<meta name="twitter:image" content="'+share.url+'" />'),file+' Twitter image')
+ assert.ok(source.includes('<meta name="twitter:card" content="summary_large_image" />'),file+' large image card')
+ assert.ok(source.includes('<meta property="og:image:alt" content="'+share.alt+'" />'),file+' image alt')
+ const jpeg=await fs.readFile('dist'+new URL(share.url).pathname)
+ assert.ok(jpeg.length>1000&&jpeg.subarray(0,3).equals(Buffer.from([255,216,255])),file+' valid JPEG')
+}
+assert.notEqual(homepageSeo.shareImage.url,seoPages['/for-brands'].shareImage.url)
+assert.notEqual(seoPages['/for-brands'].shareImage.url,seoPages['/for-creators'].shareImage.url)
+assert.notEqual(homepageSeo.shareImage.url,seoPages['/for-creators'].shareImage.url)
+console.log('PASS: homepage and brand social preview metadata, separate published JPEG files')

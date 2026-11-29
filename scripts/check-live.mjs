@@ -66,6 +66,12 @@ try {
             await campaigns.screenshot({path:'screenshots/creator-featured-campaigns-'+test.name+'.png'});
           }
           if(route==='for-brands'){
+            const brandShareImage="https://ugcarabie.com/images/og/ugc-video-services-for-brands-arabic.jpg";
+            if(await page.locator('meta[property="og:image"]').getAttribute('content')!==brandShareImage)throw new Error('Brand OG image missing');
+            if(await page.locator('meta[name="twitter:image"]').getAttribute('content')!==brandShareImage)throw new Error('Brand Twitter image missing');
+            if(await page.locator('meta[name="twitter:card"]').getAttribute('content')!=='summary_large_image')throw new Error('Brand large image card missing');
+            const brandShareResponse=await page.request.get(brandShareImage);
+            if(!brandShareResponse.ok()||!/^image\/jpeg/i.test(brandShareResponse.headers()['content-type']||''))throw new Error('Brand share image HTTP or MIME error');
             const featured=page.locator('.seo-featured-creators');
             await featured.waitFor({state:'visible'});
             await featured.locator('.seo-featured-status').waitFor({state:'hidden',timeout:15000});
@@ -112,6 +118,11 @@ try {
         const homepage = await page.request.get(siteUrl);
         const homepageHtml = await homepage.text();
         if (homepage.status() !== 200 || !homepageHtml.includes('rel="canonical"')) throw new Error('Home SEO prerender missing');
+        const homeShareImage="https://ugcarabie.com/images/og/ugc-arabie-arabic-creator-platform.jpg";
+        if(!homepageHtml.includes('<meta property="og:image" content="'+homeShareImage+'" />')||!homepageHtml.includes('<meta name="twitter:image" content="'+homeShareImage+'" />')||!homepageHtml.includes('<meta name="twitter:card" content="summary_large_image" />'))throw new Error('Home social preview metadata missing');
+        const homeShareResponse=await page.request.get(homeShareImage);
+        if(!homeShareResponse.ok()||!/^image\/jpeg/i.test(homeShareResponse.headers()['content-type']||''))throw new Error('Home share image HTTP or MIME error');
+
         for (const slug of ['for-brands','for-creators','what-is-ugc']) {
           const res = await page.request.get(new URL('/'+slug+'/',siteUrl).toString());
           const html = await res.text();

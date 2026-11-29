@@ -86,13 +86,13 @@ export default function SeoHead(){
   }
   const common=defaults[path]
   if(common){
-   apply(path,{title:common[0],description:common[1],structured:{'@type':common[2],name:common[0],url:canonical(path),inLanguage:'ar'}})
+   apply(path,{title:common[0],description:common[1],shareImage:path==='/'?homepageSeo.shareImage:null,structured:{'@type':common[2],name:common[0],url:canonical(path),inLanguage:'ar'}})
    return()=>{active=false}
   }
   if(seoPages[path]){
    const entry=seoPages[path]
    if(path==='/for-brands'){
-    const update=rows=>{if(active)apply(path,{title:entry.title,description:entry.description,structured:brandLandingSchema(entry,rows)})}
+    const update=rows=>{if(active)apply(path,{title:entry.title,description:entry.description,structured:brandLandingSchema(entry,rows),shareImage:entry.shareImage})}
     update([])
     fetchFeaturedCreators(supabase).then(update,()=>{})
    }else if(path==='/for-creators'){
