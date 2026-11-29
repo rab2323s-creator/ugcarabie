@@ -23,6 +23,8 @@ export default function SearchLanding(){
     {page.sections.map((section,i)=><section className="seo-content-section" key={i}>
      <h2>{section.title}</h2>
      {section.paragraphs?.map((p,j)=><p key={j}>{p}</p>)}
+     {section.table&&<div className="seo-table-wrap"><table className="seo-price-table"><caption>{section.table.caption}</caption><thead><tr>{section.table.headers.map((h,j)=><th scope="col" key={j}>{h}</th>)}</tr></thead><tbody>{section.table.rows.map((cells,j)=><tr key={j}>{cells.map((cell,k)=>k===0?<th scope="row" key={k}>{cell}</th>:<td key={k}>{cell}</td>)}</tr>)}</tbody></table></div>}
+     {section.afterTable?.map((p,j)=><p key={j}>{p}</p>)}
      {section.items?.length>0&&<div className="seo-item-grid">{section.items.map((item,j)=><div className="seo-info-item" key={j}><h3><CheckCircle2 size={18}/>{item.heading}</h3><p>{item.text}</p></div>)}</div>}
      {section.bullets?.length>0&&<ul className="seo-checklist">{section.bullets.map((point,j)=><li key={j}>{point}</li>)}</ul>}
      {section.links?.length>0&&<div className="seo-context-links">{section.links.map(a=><ResourceLink href={a.href} key={a.href} className="seo-context-resource"><span>{a.type&&<small>{a.type}</small>}<strong>{a.label}</strong>{a.description&&<span className="seo-context-description">{a.description}</span>}</span><ArrowUpLeft size={17}/></ResourceLink>)}</div>}

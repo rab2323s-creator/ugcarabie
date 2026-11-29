@@ -65,6 +65,11 @@ jobs:
           grep -Fq 'ابحث عن صناع محتوى UGC عرب متخصصين في تصوير ريلز احترافي' dist/for-brands/index.html
           grep -q 'فرص عمل UGC للمبدعين العرب' dist/for-creators/index.html
           grep -q 'ما هو UGC' dist/what-is-ugc/index.html
+          grep -Fq '<h2>أسعار فيديوهات UGC في السعودية والإمارات ومصر</h2>' dist/for-brands/index.html
+          grep -Fq '<table class="seo-price-table">' dist/for-brands/index.html
+          grep -Fq '30–75 دولاراً' dist/for-brands/index.html
+          grep -Fq '50 دولاراً' dist/for-brands/index.html
+          ! grep -Fq 'تكلفة الحملة مقارنة بإعلانات المشاهير' dist/for-brands/index.html
           grep -q 'https://ugcarabie.com/for-brands/' dist/sitemap.xml
           grep -q 'https://ugcarabie.com/for-creators/' dist/sitemap.xml
           grep -q 'https://ugcarabie.com/what-is-ugc/' dist/sitemap.xml
