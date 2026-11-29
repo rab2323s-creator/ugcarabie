@@ -17,6 +17,7 @@ for(const route of ['/tools/',...toolsCatalog.map(toolPath)]){
 for(const t of toolsCatalog){
  const html=await read(toolPath(t)+'index.html')
  assert.ok(html.includes('href="'+t.file+'"')&&html.includes('href="'+t.article+'"'),t.slug+' resource and guide')
+ if(t.audience!=='creators')assert.ok(html.includes('<a class="inline-action" href="/for-brands/">خدمات UGC للشركات والمتاجر الإلكترونية</a>'),t.slug+' contextual brand landing link')
  await fs.access('dist/tools/assets/'+t.visual+'.svg')
  const file=await fs.readFile('dist'+t.file)
  if(t.download){

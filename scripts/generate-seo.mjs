@@ -53,6 +53,7 @@ const creators=(await allRows('creator_profiles',
  'user_id,headline,niches,languages,starting_price,approved,created_at,profile:profiles!creator_profiles_user_id_fkey(display_name,avatar_url,country,city,slug,bio,updated_at,role)',
  [['approved',true]]))
  .filter(c=>c.profile?.role==='creator' && safeSlug(c.profile.slug))
+ .sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))||String(a.user_id).localeCompare(String(b.user_id)))
 const campaigns=(await allRows('campaigns',
  'id,title,description,category,country,budget_min,budget_max,deliverables,deadline,created_at,updated_at,status',
  [['status','published']]))
@@ -132,13 +133,15 @@ for(const [pathname,content] of Object.entries(seoPages)){
   (section.bullets?.length?'<ul>'+section.bullets.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>':'')+
   (section.links?.length?list(section.links.map(x=>({href:x.href,title:x.label}))):'')+'</section>'
  ).join('')
+ const featured=content.featuredCreators
+ const featuredHtml=featured?'<section class="seo-featured-creators" aria-labelledby="seo-featured-creators-title"><h2 id="seo-featured-creators-title">'+esc(featured.title)+'</h2><p>'+esc(featured.description)+'</p>'+(creators.length?'<div class="seo-featured-static-grid">'+creators.slice(0,3).map(c=>'<article class="seo-featured-static-card"><h3><a href="/creator/'+esc(c.profile.slug)+'/">'+esc(c.profile.display_name)+'</a></h3><p>'+esc(c.headline||'صانع محتوى UGC')+'</p>'+(c.profile.country?'<p>'+esc(c.profile.country)+'</p>':'')+((c.niches||[]).length?'<p>'+esc(c.niches.slice(0,2).join('، '))+'</p>':'')+'</article>').join('')+'</div>':'')+'<p><a href="'+esc(featured.href)+'">'+esc(featured.label)+'</a></p></section>':''
  const questions='<section><h2>أسئلة شائعة</h2>'+content.faq.map(q=>'<div><h3>'+esc(q.question)+'</h3><p>'+esc(q.answer)+'</p></div>').join('')+'</section>'
  const links=list([...content.actions,...content.related].map(x=>({href:x.href,title:x.label})))
  await page(pathname,{
   title:content.title,
   description:content.description,
   heading:content.heading,
-  body:'<p>'+esc(content.lead)+'</p>'+links+sections+questions,
+  body:'<p>'+esc(content.lead)+'</p>'+links+featuredHtml+sections+questions,
   structured:{'@type':'WebPage',url:url(pathname),name:content.title,description:content.description,inLanguage:'ar',
     isPartOf:{'@id':website['@id']},about:org}
  })

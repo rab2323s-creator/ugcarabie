@@ -1,10 +1,30 @@
-import React from 'react'
+import React,{useEffect,useState} from 'react'
 import {Link,useLocation} from 'react-router-dom'
 import {ArrowLeft,ArrowUpLeft,CheckCircle2,Lightbulb,Search,BriefcaseBusiness,BookOpen,ShoppingBag,Video,Layers} from 'lucide-react'
 import {seoPages} from '../lib/seoContent'
 import {ResourceLink} from '../components/Resources'
+import {CreatorCard} from '../components/Cards'
+import {supabase} from '../lib/supabase'
 
 const serviceIcons={shop:ShoppingBag,video:Video,layers:Layers}
+
+function FeaturedCreators({content}){
+ const [creators,setCreators]=useState([])
+ const [loading,setLoading]=useState(Boolean(supabase))
+ useEffect(()=>{
+  if(!supabase)return
+  let active=true
+  supabase.from('creator_profiles').select('user_id,headline,niches,starting_price,profile:profiles!creator_profiles_user_id_fkey(display_name,avatar_url,country,slug,role)').eq('approved',true).order('created_at',{ascending:false}).order('user_id',{ascending:true}).limit(30).then(({data,error})=>{
+   if(active){setCreators(error?[]:(data||[]).filter(c=>c.profile?.role==='creator'&&typeof c.profile.slug==='string'&&/^[a-z0-9-]{3,100}$/i.test(c.profile.slug)).slice(0,3));setLoading(false)}
+  },()=>{if(active)setLoading(false)})
+  return()=>{active=false}
+ },[])
+ return <section className="seo-featured-creators" aria-labelledby="seo-featured-creators-title">
+  <header><div><h2 id="seo-featured-creators-title">{content.title}</h2><p>{content.description}</p></div></header>
+  {loading?<p className="seo-featured-status" role="status">جاري تحميل ملفات المبدعين…</p>:creators.length>0?<div className="creator-grid seo-featured-grid">{creators.map(c=><CreatorCard key={c.user_id} creator={c}/>)}</div>:null}
+  <div className="seo-featured-action"><Link className="btn btn-primary" to={content.href}>{content.label}<ArrowLeft size={18} aria-hidden="true"/></Link></div>
+ </section>
+}
 
 export default function SearchLanding(){
  const {pathname}=useLocation()
@@ -20,6 +40,7 @@ export default function SearchLanding(){
    <p className="seo-lead">{page.lead}</p>
    <div className="seo-actions">{page.actions.map((a,i)=><Link key={a.href} to={a.href} className={i===0?'btn btn-primary':'btn btn-outline'}>{a.label}<ArrowLeft size={17}/></Link>)}</div>
   </header>
+  {page.featuredCreators&&<FeaturedCreators content={page.featuredCreators}/>}
   <div className="seo-page-grid">
    <div className="seo-article">
     {page.sections.map((section,i)=><section className={section.layout==='creator-services'?'seo-content-section seo-creator-services':'seo-content-section'} key={i}>

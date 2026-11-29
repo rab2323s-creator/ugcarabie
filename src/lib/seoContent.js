@@ -3,6 +3,7 @@ import {resources as r,publicHref} from './internalResources.js'
 // Keep every factual claim aligned with the marketplace's actual capabilities.
 export const seoPages = {
  '/for-brands': {
+   featuredCreators:{"title":"تعرّف على صناع محتوى UGC العرب","description":"استعرض ملفات المبدعين المعتمدين وتخصصاتهم ونماذج أعمالهم لاختيار الأنسب لشركتك أو متجرك الإلكتروني.","label":"شاهد قسم المبدعين","href":"/creators/"},
    "eyebrow": "للشركات والمتاجر الإلكترونية",
    "title": "صناع محتوى UGC عرب | تصوير ريلز وإنتاج محتوى احترافي",
    "description": "ابحث عن صناع محتوى UGC عرب متخصصين في تصوير ريلز احترافي وفيديوهات المنتجات والمحتوى الإعلاني للشركات والمتاجر الإلكترونية.",

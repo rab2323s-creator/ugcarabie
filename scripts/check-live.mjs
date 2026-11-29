@@ -37,6 +37,14 @@ try {
             await page.locator('#root').locator('h1').first().waitFor({ state: 'visible', timeout: 12000 });
           }
           if(route==='for-brands'){
+            const featured=page.locator('.seo-featured-creators');
+            await featured.waitFor({state:'visible'});
+            await featured.locator('.seo-featured-status').waitFor({state:'hidden',timeout:15000});
+            const featuredLinks=await featured.locator('.seo-featured-grid .creator-card').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
+            if(featuredLinks.length>3||featuredLinks.some(h=>!/^\/creator\/[a-z0-9-]+\/$/i.test(h))||featuredLinks.length!==new Set(featuredLinks).size)throw new Error('Invalid featured creator profiles');
+            if(await featured.locator('.seo-featured-action a').getAttribute('href')!=='/creators/')throw new Error('Featured directory link missing');
+            if(await featured.evaluate(el=>el.scrollWidth>el.clientWidth+1))throw new Error('Featured profiles horizontal overflow');
+            await featured.screenshot({path:'screenshots/brand-featured-creators-'+test.name+'.png'});
             const section=page.locator('.seo-creator-services');
             await section.waitFor({state:'visible'});
             if(await section.locator('.seo-service-card').count()!==3)throw new Error('Brand creator services cards missing');

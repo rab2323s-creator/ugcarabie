@@ -61,6 +61,7 @@ for(const article of blogArticles){
  }
  assert.equal(Boolean(post.image),ready,'Image schema must match actual file')
  assert.ok(html.includes('href="/blog/"')&&html.includes('id="article-related"'),'Internal links missing')
+ if(['أسعار-فيديوهات-UGC-في-السعودية','كيف-تختار-صانع-محتوى-UGC-لعلامتك','الفرق-بين-UGC-والتسويق-بالمؤثرين'].includes(article.slug))assert.ok(/<p>[^<]*<a href="\/for-brands\/">[^<]+<\/a>[^<]*<\/p>/.test(html),'Contextual brand landing link missing '+article.slug)
  console.log('PASS',article.slug,answerSections.length+' search-answer sections',words.length+' words',ready?'WebP ready':'image pending')
 }
 const sitemap=await read('dist/sitemap.xml')
