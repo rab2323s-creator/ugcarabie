@@ -1,8 +1,10 @@
 import React from 'react'
 import {Link,useLocation} from 'react-router-dom'
-import {ArrowLeft,ArrowUpLeft,CheckCircle2,Lightbulb,Search,BriefcaseBusiness,BookOpen} from 'lucide-react'
+import {ArrowLeft,ArrowUpLeft,CheckCircle2,Lightbulb,Search,BriefcaseBusiness,BookOpen,ShoppingBag,Video,Layers} from 'lucide-react'
 import {seoPages} from '../lib/seoContent'
 import {ResourceLink} from '../components/Resources'
+
+const serviceIcons={shop:ShoppingBag,video:Video,layers:Layers}
 
 export default function SearchLanding(){
  const {pathname}=useLocation()
@@ -20,12 +22,13 @@ export default function SearchLanding(){
   </header>
   <div className="seo-page-grid">
    <div className="seo-article">
-    {page.sections.map((section,i)=><section className="seo-content-section" key={i}>
+    {page.sections.map((section,i)=><section className={section.layout==='creator-services'?'seo-content-section seo-creator-services':'seo-content-section'} key={i}>
      <h2>{section.title}</h2>
      {section.paragraphs?.map((p,j)=><p key={j}>{p}</p>)}
      {section.table&&<div className="seo-table-wrap"><table className="seo-price-table"><caption>{section.table.caption}</caption><thead><tr>{section.table.headers.map((h,j)=><th scope="col" key={j}>{h}</th>)}</tr></thead><tbody>{section.table.rows.map((cells,j)=><tr key={j}>{cells.map((cell,k)=>k===0?<th scope="row" key={k}>{cell}</th>:<td key={k}>{cell}</td>)}</tr>)}</tbody></table></div>}
      {section.afterTable?.map((p,j)=><p key={j}>{p}</p>)}
-     {section.items?.length>0&&<div className="seo-item-grid">{section.items.map((item,j)=><div className="seo-info-item" key={j}><h3><CheckCircle2 size={18}/>{item.heading}</h3><p>{item.text}</p></div>)}</div>}
+     {section.items?.length>0&&(section.layout==='creator-services'?<div className="seo-service-grid">{section.items.map((item,j)=>{const Icon=serviceIcons[item.icon]||CheckCircle2;return <div className="seo-service-card" key={j}><span className="seo-service-icon" aria-hidden="true"><Icon size={23}/></span><h3>{item.heading}</h3><p>{item.text}</p></div>})}</div>:<div className="seo-item-grid">{section.items.map((item,j)=><div className="seo-info-item" key={j}><h3><CheckCircle2 size={18}/>{item.heading}</h3><p>{item.text}</p></div>)}</div>)}
+     {section.cta&&<div className="seo-service-cta"><p>{section.cta.description}</p><Link className="btn btn-primary" to={section.cta.href}>{section.cta.label}<ArrowLeft size={17} aria-hidden="true"/></Link></div>}
      {section.bullets?.length>0&&<ul className="seo-checklist">{section.bullets.map((point,j)=><li key={j}>{point}</li>)}</ul>}
      {section.links?.length>0&&<div className="seo-context-links">{section.links.map(a=><ResourceLink href={a.href} key={a.href} className="seo-context-resource"><span>{a.type&&<small>{a.type}</small>}<strong>{a.label}</strong>{a.description&&<span className="seo-context-description">{a.description}</span>}</span><ArrowUpLeft size={17}/></ResourceLink>)}</div>}
     </section>)}

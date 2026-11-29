@@ -128,6 +128,7 @@ for(const [pathname,content] of Object.entries(seoPages)){
   (section.table?'<div class="seo-table-wrap"><table class="seo-price-table"><caption>'+esc(section.table.caption)+'</caption><thead><tr>'+section.table.headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+section.table.rows.map(cells=>'<tr>'+cells.map((cell,i)=>i===0?'<th scope="row">'+esc(cell)+'</th>':'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+
   (section.afterTable||[]).map(p=>'<p>'+esc(p)+'</p>').join('')+
   (section.items||[]).map(item=>'<div><h3>'+esc(item.heading)+'</h3><p>'+esc(item.text)+'</p></div>').join('')+
+  (section.cta?'<div class="seo-service-cta"><p>'+esc(section.cta.description)+'</p><a href="'+esc(section.cta.href)+'">'+esc(section.cta.label)+'</a></div>':'')+
   (section.bullets?.length?'<ul>'+section.bullets.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>':'')+
   (section.links?.length?list(section.links.map(x=>({href:x.href,title:x.label}))):'')+'</section>'
  ).join('')

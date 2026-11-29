@@ -36,6 +36,18 @@ try {
           } else {
             await page.locator('#root').locator('h1').first().waitFor({ state: 'visible', timeout: 12000 });
           }
+          if(route==='for-brands'){
+            const section=page.locator('.seo-creator-services');
+            await section.waitFor({state:'visible'});
+            if(await section.locator('.seo-service-card').count()!==3)throw new Error('Brand creator services cards missing');
+            const cta=section.locator('.seo-service-cta a');
+            if(await cta.getAttribute('href')!=='/creators/')throw new Error('Brand creator CTA target incorrect');
+            await cta.scrollIntoViewIfNeeded();
+            if(!await cta.isVisible())throw new Error('Brand creator CTA not visible');
+            if(await section.evaluate(el=>el.scrollWidth>el.clientWidth+1))throw new Error('Brand creator section horizontal overflow');
+            if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw new Error('Brand landing horizontal overflow');
+            await section.screenshot({path:'screenshots/brand-creator-services-'+test.name+'.png'});
+          }
           if(route==='blog/كيف-تصور-فيديو-UGC-احترافي-بالجوال-من-المنزل/'){
             if(await page.locator('h1').count()!==1)throw new Error('UGC shooting guide H1');
             if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw new Error('UGC shooting guide horizontal overflow');

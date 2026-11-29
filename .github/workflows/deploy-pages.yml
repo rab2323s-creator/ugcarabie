@@ -70,6 +70,9 @@ jobs:
           grep -Fq '30–75 دولاراً' dist/for-brands/index.html
           grep -Fq '50 دولاراً' dist/for-brands/index.html
           ! grep -Fq 'تكلفة الحملة مقارنة بإعلانات المشاهير' dist/for-brands/index.html
+          grep -Fq '<h2>ابحث عن صانع محتوى UGC لمنتجاتك وعلامتك التجارية</h2>' dist/for-brands/index.html
+          grep -Fq '<h3>صناع محتوى UGC للمتاجر الإلكترونية</h3>' dist/for-brands/index.html
+          grep -Fq '<a href="/creators/">تصفح صناع محتوى UGC العرب</a>' dist/for-brands/index.html
           grep -q 'https://ugcarabie.com/for-brands/' dist/sitemap.xml
           grep -q 'https://ugcarabie.com/for-creators/' dist/sitemap.xml
           grep -q 'https://ugcarabie.com/what-is-ugc/' dist/sitemap.xml
