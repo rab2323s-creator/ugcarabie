@@ -36,6 +36,17 @@ try {
           } else {
             await page.locator('#root').locator('h1').first().waitFor({ state: 'visible', timeout: 12000 });
           }
+          if(route==='for-creators'){
+            const campaigns=page.locator('.seo-featured-campaigns');
+            await campaigns.waitFor({state:'visible'});
+            const links=await campaigns.locator('.campaign-title-link').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
+            if(links.length>6||links.length!==new Set(links).size||links.some(h=>!/^\/campaigns\/[a-z0-9-]+\/$/i.test(h)))throw new Error('Invalid featured campaigns');
+            if(await campaigns.locator('.seo-featured-action a').getAttribute('href')!=='/campaigns/')throw new Error('Campaigns CTA missing');
+            if(await page.locator('h1').innerText()!=='ابدأ العمل كصانع محتوى UGC وتقدّم لحملات العلامات التجارية')throw new Error('Creator H1 mismatch');
+            if(await page.locator('table.seo-price-table tbody tr').count()!==4)throw new Error('Creator income examples missing');
+            if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw new Error('Creator landing horizontal overflow');
+            await campaigns.screenshot({path:'screenshots/creator-featured-campaigns-'+test.name+'.png'});
+          }
           if(route==='for-brands'){
             const featured=page.locator('.seo-featured-creators');
             await featured.waitFor({state:'visible'});

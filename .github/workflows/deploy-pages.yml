@@ -63,7 +63,9 @@ jobs:
           grep -Fq '<h1>ابحث عن صناع محتوى UGC لإنتاج فيديوهات إعلانية لشركتك أو متجرك الإلكتروني</h1>' dist/for-brands/index.html
           grep -Fq '<title>صناع محتوى UGC عرب | تصوير ريلز وإنتاج محتوى احترافي</title>' dist/for-brands/index.html
           grep -Fq 'ابحث عن صناع محتوى UGC عرب متخصصين في تصوير ريلز احترافي' dist/for-brands/index.html
-          grep -q 'فرص عمل UGC للمبدعين العرب' dist/for-creators/index.html
+          grep -Fq '<h1>ابدأ العمل كصانع محتوى UGC وتقدّم لحملات العلامات التجارية</h1>' dist/for-creators/index.html
+          grep -Fq '<title>فرص عمل UGC | سجّل كصانع محتوى UGC عربي</title>' dist/for-creators/index.html
+          grep -Fq 'تبحث عن فرص عمل UGC؟ سجّل كصانع محتوى، واعرض نماذج أعمالك وتقدّم لحملات الشركات في السعودية والإمارات ومصر والعالم العربي.' dist/for-creators/index.html
           grep -q 'ما هو UGC' dist/what-is-ugc/index.html
           grep -Fq '<h2>أسعار فيديوهات UGC في السعودية والإمارات ومصر</h2>' dist/for-brands/index.html
           grep -Fq '<table class="seo-price-table">' dist/for-brands/index.html

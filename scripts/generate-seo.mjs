@@ -11,6 +11,7 @@ import {brandLandingSchema,selectFeaturedCreators} from '../src/lib/brandSchema.
 import { homepageSeo } from '../src/lib/homeSeo.js'
 import { legalDocs, legalInfo } from '../src/lib/legalContent.js'
 import { managedCampaigns, campaignInquiryLink } from '../src/lib/managedCampaigns.js'
+import {selectFeaturedCampaigns} from '../src/lib/featuredCampaigns.js'
 import { blogArticles, blogInfo, blogPath } from '../src/lib/blogContent.js'
 import { toolsCatalog,toolPath,toolsUpdated } from '../src/lib/toolsCatalog.js'
 import {resourceGroups,campaignResources,publicHref} from '../src/lib/internalResources.js'
@@ -137,13 +138,16 @@ for(const [pathname,content] of Object.entries(seoPages)){
  const featured=content.featuredCreators
  const featuredRows=featured?selectFeaturedCreators(creators):[]
  const featuredHtml=featured?'<section class="seo-featured-creators" aria-labelledby="seo-featured-creators-title"><h2 id="seo-featured-creators-title">'+esc(featured.title)+'</h2><p>'+esc(featured.description)+'</p>'+(featuredRows.length?'<div class="seo-featured-static-grid">'+featuredRows.map(c=>'<article class="seo-featured-static-card"><h3><a href="/creator/'+esc(c.profile.slug)+'/">'+esc(c.profile.display_name)+'</a></h3><p>'+esc(c.headline||'صانع محتوى UGC')+'</p>'+(c.profile.country?'<p>'+esc(c.profile.country)+'</p>':'')+((c.niches||[]).length?'<p>'+esc(c.niches.slice(0,2).join('، '))+'</p>':'')+'</article>').join('')+'</div>':'')+'<p><a href="'+esc(featured.href)+'">'+esc(featured.label)+'</a></p></section>':''
+ const campaignFeature=content.featuredCampaigns
+ const campaignRows=campaignFeature?selectFeaturedCampaigns(campaigns):[]
+ const campaignFeatureHtml=campaignFeature?'<section class="seo-featured-campaigns" aria-labelledby="seo-featured-campaigns-title"><h2 id="seo-featured-campaigns-title">'+esc(campaignFeature.title)+'</h2><p>'+esc(campaignFeature.description)+'</p><div class="seo-featured-static-grid">'+campaignRows.map(c=>'<article class="seo-featured-campaign-static"><h3><a href="/campaigns/'+esc(c.id)+'/">'+esc(c.title)+'</a></h3><p>'+esc(c.country)+' · '+esc(c.category)+'</p><p>'+esc(c.description)+'</p><p>'+esc(c.deliverables||'فيديو UGC')+'</p>'+((c.budget_min!=null&&c.budget_max!=null)?'<p>الميزانية: '+esc(c.budget_min)+'–'+esc(c.budget_max)+' دولار أمريكي</p>':'')+'</article>').join('')+'</div><p><a href="'+esc(campaignFeature.href)+'">'+esc(campaignFeature.label)+'</a></p></section>':''
  const questions='<section><h2>أسئلة شائعة</h2>'+content.faq.map(q=>'<div><h3>'+esc(q.question)+'</h3><p>'+esc(q.answer)+'</p></div>').join('')+'</section>'
  const links=list([...content.actions,...content.related].map(x=>({href:x.href,title:x.label})))
  await page(pathname,{
   title:content.title,
   description:content.description,
   heading:content.heading,
-  body:(pathname==='/for-brands'?'<nav class="seo-breadcrumb" aria-label="مسار التصفح"><a href="/">الرئيسية</a><span aria-hidden="true"> / </span><span aria-current="page">'+esc(content.eyebrow)+'</span></nav>':'')+'<p>'+esc(content.lead)+'</p>'+links+featuredHtml+sections+questions,
+  body:(pathname==='/for-brands'?'<nav class="seo-breadcrumb" aria-label="مسار التصفح"><a href="/">الرئيسية</a><span aria-hidden="true"> / </span><span aria-current="page">'+esc(content.eyebrow)+'</span></nav>':'')+'<p>'+esc(content.lead)+'</p>'+links+featuredHtml+campaignFeatureHtml+sections+questions,
   structured:pathname==='/for-brands'?brandLandingSchema(content,featuredRows):{'@type':'WebPage',url:url(pathname),name:content.title,description:content.description,inLanguage:'ar',
     isPartOf:{'@id':website['@id']},about:org}
  })

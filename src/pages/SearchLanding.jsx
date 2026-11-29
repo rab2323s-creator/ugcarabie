@@ -3,7 +3,8 @@ import {Link,useLocation} from 'react-router-dom'
 import {ArrowLeft,ArrowUpLeft,CheckCircle2,Lightbulb,Search,BriefcaseBusiness,BookOpen,ShoppingBag,Video,Layers} from 'lucide-react'
 import {seoPages} from '../lib/seoContent'
 import {ResourceLink} from '../components/Resources'
-import {CreatorCard} from '../components/Cards'
+import {CreatorCard,CampaignCard} from '../components/Cards'
+import {selectFeaturedCampaigns,fetchFeaturedCampaigns} from '../lib/featuredCampaigns'
 import {supabase} from '../lib/supabase'
 import {fetchFeaturedCreators} from '../lib/brandSchema'
 
@@ -25,6 +26,20 @@ function FeaturedCreators({content}){
  </section>
 }
 
+function FeaturedCampaigns({content}){
+ const [campaigns,setCampaigns]=useState(()=>selectFeaturedCampaigns())
+ useEffect(()=>{
+  let active=true
+  fetchFeaturedCampaigns(supabase).then(rows=>{if(active)setCampaigns(rows)},()=>{})
+  return()=>{active=false}
+ },[])
+ return <section className="seo-featured-campaigns" aria-labelledby="seo-featured-campaigns-title">
+  <header><h2 id="seo-featured-campaigns-title">{content.title}</h2><p>{content.description}</p></header>
+  {campaigns.length>0?<div className="campaign-grid seo-campaign-grid">{campaigns.map(c=><CampaignCard key={c.id} campaign={c}/>)}</div>:<p>راجع قسم الحملات للاطلاع على الفرص عند نشرها.</p>}
+  <div className="seo-featured-action"><Link className="btn btn-primary" to={content.href}>{content.label}<ArrowLeft size={18} aria-hidden="true"/></Link></div>
+ </section>
+}
+
 export default function SearchLanding(){
  const {pathname}=useLocation()
  const page=seoPages[pathname.replace(/\/$/,'')]
@@ -40,6 +55,7 @@ export default function SearchLanding(){
    <div className="seo-actions">{page.actions.map((a,i)=><Link key={a.href} to={a.href} className={i===0?'btn btn-primary':'btn btn-outline'}>{a.label}<ArrowLeft size={17}/></Link>)}</div>
   </header>
   {page.featuredCreators&&<FeaturedCreators content={page.featuredCreators}/>}
+  {page.featuredCampaigns&&<FeaturedCampaigns content={page.featuredCampaigns}/>}
   <div className="seo-page-grid">
    <div className="seo-article">
     {page.sections.map((section,i)=><section className={section.layout==='creator-services'?'seo-content-section seo-creator-services':'seo-content-section'} key={i}>
@@ -72,7 +88,7 @@ export default function SearchLanding(){
    </aside>
   </div>
   <section className="seo-bottom-cta">
-   <div>{page===seoPages['/for-brands']?<><h2>جاهز لطلب فيديوهات UGC لعلامتك التجارية؟</h2><p>أنشئ حساب شركة وانشر حملة بالمخرجات والميزانية التي تناسبك.</p></>:<><h2>ابدأ خطوتك مع UGC Arabie</h2><p>تعرّف على المبدعين والحملات الحقيقية المتاحة في المنصة.</p></>}</div>
+   <div>{page===seoPages['/for-brands']?<><h2>جاهز لطلب فيديوهات UGC لعلامتك التجارية؟</h2><p>أنشئ حساب شركة وانشر حملة بالمخرجات والميزانية التي تناسبك.</p></>:<>{page===seoPages['/for-creators']?<><h2>جاهز تبدأ العمل كصانع محتوى UGC؟</h2><p>أنشئ ملفك المهني وأضف نماذج أعمالك للتقديم على الحملات المناسبة بعد الاعتماد.</p></>:<><h2>ابدأ خطوتك مع UGC Arabie</h2><p>تعرّف على المبدعين والحملات الحقيقية المتاحة في المنصة.</p></>}</>}</div>
    <div className="seo-actions">{page.actions.map((a,i)=><Link key={a.href} to={a.href} className={i===0?'btn btn-white':'btn btn-outline-white'}>{a.label}<ArrowLeft size={17}/></Link>)}</div>
   </section>
  </article>
