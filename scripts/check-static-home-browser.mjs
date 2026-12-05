@@ -18,6 +18,25 @@ const server=createServer(async(req,res)=>{
   res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream'});res.end(body)
  }catch{res.writeHead(404);res.end('Not found')}
 })
+// The site uses smooth scrolling. At mobile heights a button can move between
+// Playwright's actionability check and the pointer event. Center the real
+// submit control with instant scrolling, then perform a normal pointer click.
+async function submitSearch(page,target,query){
+ const button=page.locator('.home-search button[type="submit"]')
+ await button.evaluate(el=>el.scrollIntoView({block:'center',inline:'center',behavior:'instant'}))
+ await button.click({trial:true})
+ const hit=await button.evaluate(el=>{
+  const r=el.getBoundingClientRect(),at=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
+  return {hit:!!at&&el.contains(at),at:at?.outerHTML.slice(0,200),rect:[r.x,r.y,r.width,r.height]}
+ })
+ assert(hit.hit,'Search submit obstructed: '+JSON.stringify(hit))
+ const [request]=await Promise.all([
+  page.waitForRequest(req=>req.isNavigationRequest()&&new URL(req.url()).pathname===target,{timeout:15000}),
+  button.click()
+ ])
+ assert.equal(new URL(request.url()).searchParams.get('q'),query)
+ await page.waitForURL(u=>u.pathname===target&&u.searchParams.get('q')===query)
+}
 let browser
 try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4175,'127.0.0.1',ok)})
@@ -34,11 +53,7 @@ try{
   const plainHero=await plain.locator('.hero').innerText()
   await plain.locator('input[name="q"]').fill('UGC')
   assert.equal(await plain.locator('.home-search').getAttribute('action'),'/creators/')
-  const expectedSearch=new URL('/creators/?q=UGC',base)
-  const actualSearch=plain.waitForRequest(req=>req.isNavigationRequest()&&new URL(req.url()).pathname==='/creators/')
-  await plain.locator('.home-search button[type="submit"]').click()
-  assert.equal(new URL((await actualSearch).url()).searchParams.get('q'),'UGC')
-  await plain.waitForURL(expectedSearch.href)
+  await submitSearch(plain,'/creators/','UGC')
   assert.equal(await plain.locator('#root').count(),1)
   console.log('PASS: native creator search without JS',viewport.width,plain.url())
   await plain.close()
@@ -61,10 +76,7 @@ try{
   assert.equal(await page.locator('[data-search-target="campaigns"]').getAttribute('aria-pressed'),'true')
   await page.locator('input[name="q"]').fill('تقنية')
   assert.equal(await page.locator('.home-search').getAttribute('action'),'/campaigns/')
-  const campaignRequest=page.waitForRequest(req=>req.isNavigationRequest()&&new URL(req.url()).pathname==='/campaigns/')
-  await page.locator('.home-search button[type="submit"]').click()
-  assert.equal(new URL((await campaignRequest).url()).searchParams.get('q'),'تقنية')
-  await page.waitForURL(u=>u.pathname==='/campaigns/'&&u.searchParams.get('q')==='تقنية')
+  await submitSearch(page,'/campaigns/','تقنية')
   await page.locator('#root .site-header .brand').waitFor()
   console.log('PASS: campaign search',viewport.width,page.url())
   // Return home from React navigation; it must open the real standalone document.
