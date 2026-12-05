@@ -4,11 +4,11 @@
  * never use a service-role key here or include unapproved/private records.
  */
 import fs from 'node:fs/promises'
+import {publishStaticHome} from './publish-static-home.mjs'
 import path from 'node:path'
 import { createClient } from '@supabase/supabase-js'
 import { seoPages } from '../src/lib/seoContent.js'
 import {brandLandingSchema,selectFeaturedCreators} from '../src/lib/brandSchema.js'
-import { homepageSeo } from '../src/lib/homeSeo.js'
 import { legalDocs, legalInfo } from '../src/lib/legalContent.js'
 import { managedCampaigns, campaignInquiryLink } from '../src/lib/managedCampaigns.js'
 import {selectFeaturedCampaigns} from '../src/lib/featuredCampaigns.js'
@@ -104,14 +104,8 @@ function page(pathname, options={}){
  .then(()=>{if(index)indexable.push({loc:canonical,lastmod:updatedAt})})
 }
 
-await page('/',{
- title:homepageSeo.title,
- description:homepageSeo.description,
- heading:homepageSeo.heading,
- shareImage:homepageSeo.shareImage,
- body:'<h2>ابحث عن مبدعين وفرص UGC</h2>'+list([{href:'/creators/',title:'اكتشف صناع محتوى UGC عرب'},{href:'/campaigns/',title:'تصفح حملات وفرص UGC'},{href:'/how-it-works/',title:'كيف تعمل المنصة؟'},{href:'/for-brands/',title:'توظيف صناع محتوى UGC للشركات'},{href:'/for-creators/',title:'فرص عمل UGC للمبدعين'},{href:'/what-is-ugc/',title:'ما هو UGC؟'},{href:'/blog/',title:'مدونة UGC Arabie — أدلة المبدعين والشركات'},{href:'/tools/',title:'أدوات UGC المجانية' },...toolsCatalog.map(t=>({href:toolPath(t),title:t.title})),...blogArticles.map(a=>({href:blogPath(a)+'/',title:a.title}))]),
- structured:{'@type':'WebPage','@id':SITE+'/#home',name:'UGC Arabie — منصة صناع محتوى UGC العرب',url:SITE+'/',inLanguage:'ar',isPartOf:{'@id':website['@id']},about:org}
-})
+// The homepage is published from its own editable HTML source, like the blog.
+await publishStaticHome({creators,campaigns})
 indexable.push({loc:SITE+'/'})
 await page('/creators',{
  title:'صناع محتوى UGC عرب | اكتشف مبدعين لعلامتك التجارية | UGC Arabie',

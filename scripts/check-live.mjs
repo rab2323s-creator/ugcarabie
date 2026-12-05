@@ -24,8 +24,9 @@ try {
         const heading = await page.locator('h1').first().innerText();
         if (!heading.includes('صناع محتوى UGC عرب')) throw new Error('Unexpected heading: ' + heading);
         if (exceptions.length) throw new Error('JavaScript error: ' + exceptions.join('; '));
-        const app = await page.locator('#root').innerText();
-        if (app.length < 300) throw new Error('React app rendered too little content: ' + app.length);
+        if(await page.locator('#root').count()||await page.locator('body[data-static-home="true"]').count()!==1)throw new Error('Homepage must be standalone HTML');
+        const app = await page.locator('main#main').innerText();
+        if (app.length < 300) throw new Error('Homepage rendered too little content: ' + app.length);
         for (const route of ['register?role=creator', 'register?role=company', 'login', 'creators', 'campaigns', 'for-brands', 'for-creators', 'what-is-ugc', 'terms', 'privacy', 'blog', 'blog/كيف-تصبح-صانع-محتوى-UGC-بدون-متابعين', 'blog/أسعار-فيديوهات-UGC-في-السعودية','blog/كيف-تصور-فيديو-UGC-احترافي-بالجوال-من-المنزل/']) {
           const target = new URL(route, siteUrl).toString();
           const routeResponse = await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 30000 });
@@ -117,7 +118,9 @@ try {
         }
         const homepage = await page.request.get(siteUrl);
         const homepageHtml = await homepage.text();
-        if (homepage.status() !== 200 || !homepageHtml.includes('rel="canonical"')) throw new Error('Home SEO prerender missing');
+        if (homepage.status() !== 200 || !homepageHtml.includes('rel="canonical"')) throw new Error('Home SEO HTML missing');
+        if(!homepageHtml.includes('data-static-home="true"')||homepageHtml.includes('id="root"'))throw new Error('Homepage served SPA');
+        for(const section of ['hero-layout','home-search','category-grid','creator-grid','campaign-grid','steps-grid','seo-home-cards','ugc-tools-home','blog-post-grid','cta-box'])if(!homepageHtml.includes(section))throw new Error('Missing HTML homepage section '+section);
         const homeShareImage="https://ugcarabie.com/images/og/ugc-arabie-arabic-creator-platform.jpg";
         if(!homepageHtml.includes('<meta property="og:image" content="'+homeShareImage+'" />')||!homepageHtml.includes('<meta name="twitter:image" content="'+homeShareImage+'" />')||!homepageHtml.includes('<meta name="twitter:card" content="summary_large_image" />'))throw new Error('Home social preview metadata missing');
         const homeShareResponse=await page.request.get(homeShareImage);
@@ -174,7 +177,7 @@ try {
         await page.goto(siteUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
         await page.locator('h1').first().waitFor({ state: 'visible', timeout: 12000 });
         await page.screenshot({ path: 'screenshots/' + test.name + '.png', fullPage: false });
-        console.log(test.name + ': PASS, HTTP 200, heading and React content visible');
+        console.log(test.name + ': PASS, HTTP 200, heading and homepage content visible');
         passed = true;
         break;
       } catch (err) {

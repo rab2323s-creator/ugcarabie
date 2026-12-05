@@ -1,5 +1,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { resolve } from 'node:path'
 
-// Custom domains on GitHub Pages are served from the origin root.
-export default defineConfig({ plugins: [react()], base: '/' })
+// Vite compiles the independent HTML home and its small browser module separately.
+export default defineConfig({ plugins: [react()], base: '/', build: {
+ rollupOptions: { input: { app: resolve('index.html'), home: resolve('home/index.html') } }
+} })
