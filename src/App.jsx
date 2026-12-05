@@ -13,8 +13,10 @@ import Admin from './pages/Admin'
 import {HowItWorks,Legal,NotFound} from './pages/Static'
 
 function ScrollToTop(){const {pathname}=useLocation();useEffect(()=>{window.scrollTo({top:0,behavior:'instant'})},[pathname]);return null}
+// Production '/' is an independent document, including the auth callback URL.
+function HomeDocument(){useEffect(()=>{if(import.meta.env.PROD)window.location.replace(window.location.href)},[]);return import.meta.env.PROD?null:<Home/>}
 export default function App(){return <PageLayout><ScrollToTop/><SeoHead/><Routes>
- <Route path="/" element={<Home/>}/>
+ <Route path="/" element={<HomeDocument/>}/>
  <Route path="/creators" element={<Creators/>}/>
  <Route path="/creator/:slug" element={<CreatorDetails/>}/>
  <Route path="/campaigns" element={<Campaigns/>}/>
