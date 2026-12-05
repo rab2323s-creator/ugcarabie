@@ -12,7 +12,7 @@ assert(!html.includes('id="root"')&&!html.includes('seo-prerender')&&!/<!-- HOME
 assert.equal((html.match(/<h1\b/g)||[]).length,1)
 for(const name of ['site-header','hero-layout','home-search','category-grid','creator-grid','campaign-grid','steps-grid','seo-home-cards','ugc-tools-home','blog-post-grid','cta-box','footer-grid'])assert(html.includes(name),'Missing '+name)
 for(const a of blogArticles)assert(html.includes('href="'+blogPath(a)+'/"'))
-for(const t of toolsCatalog)assert(html.includes('href="'+toolPath(t)+'/"'))
+for(const t of toolsCatalog)assert(html.includes('href="'+toolPath(t)+'"'),'Missing tool link '+toolPath(t))
 assert.equal((html.match(/class="tool-card"/g)||[]).length,toolsCatalog.length)
 assert.equal((html.match(/class="blog-post-card"/g)||[]).length,blogArticles.length)
 assert(html.includes('method="get" action="/creators/"')&&html.includes('name="q"'))

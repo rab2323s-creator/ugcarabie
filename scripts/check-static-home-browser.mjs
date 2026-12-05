@@ -17,6 +17,7 @@ try{
  browser=await chromium.launch()
  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
   const plain=await browser.newPage({viewport,javaScriptEnabled:false})
+  await plain.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort())
   assert.equal((await plain.goto(base)).status(),200)
   assert.equal(await plain.locator('h1').innerText(),homepageSeo.heading)
   assert.equal(await plain.locator('#root').count(),0)
@@ -29,6 +30,7 @@ try{
   await plain.close()
   const page=await browser.newPage({viewport}),errors=[]
   page.on('pageerror',error=>errors.push(error.message))
+  await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort())
   assert.equal((await page.goto(base)).status(),200)
   await page.waitForLoadState('load')
   assert.equal(await page.locator('.hero').innerText(),plainHero)
