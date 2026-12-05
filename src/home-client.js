@@ -3,7 +3,7 @@ import {supabase} from './lib/supabase.js'
 import {creatorMarkup,campaignMarkup} from './lib/homeCards.js'
 import {icon} from '../scripts/home-icons.mjs'
 
-const form=document.querySelector('.home-search'),input=form?.querySelector('input[name="q"]')
+const form=document.getElementById('home-search'),input=form?.querySelector('input[name="q"]')
 const tabs=[...document.querySelectorAll('[data-search-target]')]
 for(const tab of tabs)tab.addEventListener('click',()=>{
  const target=tab.dataset.searchTarget
@@ -15,6 +15,16 @@ for(const tab of tabs)tab.addEventListener('click',()=>{
  }
  form.action='/'+target+'/'
  input.placeholder=target==='creators'?'ابحث عن تخصص أو اسم مبدع...':'ابحث عن فرصة أو مجال إعلاني...'
+})
+
+// Match the old React search behavior, using real document navigation.
+ // With JavaScript disabled the same form uses the native GET action.
+form?.addEventListener('submit',event=>{
+ event.preventDefault()
+ const destination=new URL(form.action,window.location.origin)
+ if(destination.origin!==window.location.origin||!['/creators/','/campaigns/'].includes(destination.pathname))return
+ destination.search=new URLSearchParams(new FormData(form)).toString()
+ window.location.assign(destination.href)
 })
 
 const header=document.querySelector('.site-header'),nav=header?.querySelector('.nav-links'),menu=header?.querySelector('.hamburger')

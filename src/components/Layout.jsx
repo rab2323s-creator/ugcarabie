@@ -3,7 +3,7 @@ import { Link,NavLink,useNavigate } from 'react-router-dom'
 import { ArrowLeft, Menu, X, Instagram, Linkedin, Mail, LogOut, LayoutDashboard, Sparkles, Heart } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 
-export function Brand(){return <Link to="/" className="brand" aria-label="UGC Arabie — الرئيسية"><span className="brand-mark">u<span>✦</span></span><span className="brand-word">ugc<span>arabie</span><b>.</b></span></Link>}
+export function Brand(){return <Link to="/" reloadDocument={import.meta.env.PROD} className="brand" aria-label="UGC Arabie — الرئيسية"><span className="brand-mark">u<span>✦</span></span><span className="brand-word">ugc<span>arabie</span><b>.</b></span></Link>}
 const links=[['/creators','اكتشف المبدعين'],['/for-brands','للشركات'],['/for-creators','للمبدعين'],['/campaigns','فرص UGC'],['/what-is-ugc','ما هو UGC؟'],['/tools','الأدوات'],['/blog','المدونة']]
 export function Header(){
  const [menu,setMenu]=useState(false),{user,profile,signOut}=useAuth(),navigate=useNavigate()
