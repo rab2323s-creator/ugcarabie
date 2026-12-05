@@ -27,9 +27,8 @@ async function submitSearch(page,target,query,{keyboard=false,touch=false}={}){
  assert.equal(await button.evaluate(el=>el.form?.id),'home-search')
  assert.equal(await input.evaluate(el=>el.form?.id),'home-search')
  assert.equal(await input.inputValue(),query)
- // Eliminate animated viewport movement in automation, not the site's layout.
- await page.evaluate(()=>document.documentElement.style.setProperty('scroll-behavior','auto','important'))
- await button.scrollIntoViewIfNeeded()
+ // Keyboard submission must not scroll or wait for an unrelated button.
+ // Real pointer/touch actions scroll the target automatically.
  try{
   await Promise.all([
    page.waitForURL(u=>u.pathname===target&&u.searchParams.get('q')===query,{timeout:15000}),
@@ -45,7 +44,7 @@ try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4175,'127.0.0.1',ok)})
  browser=await chromium.launch()
  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
-  const plain=await browser.newPage({viewport,javaScriptEnabled:false,hasTouch:viewport.width===390})
+  const plain=await browser.newPage({viewport,javaScriptEnabled:false,hasTouch:viewport.width===390,reducedMotion:'reduce'})
   await plain.route(/^https?:\/\/(?!127\.0\.0\.1:4175\/)/,route=>route.abort())
   assert.equal((await plain.goto(base)).status(),200)
   assert.equal(await plain.locator('h1').innerText(),homepageSeo.heading)
@@ -60,7 +59,7 @@ try{
   assert.equal(await plain.locator('#root').count(),1)
   console.log('PASS: native creator search without JS',viewport.width,plain.url())
   await plain.close()
-  const page=await browser.newPage({viewport,hasTouch:viewport.width===390}),errors=[]
+  const page=await browser.newPage({viewport,hasTouch:viewport.width===390,reducedMotion:'reduce'}),errors=[]
   page.on('pageerror',error=>errors.push(error.message))
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:4175\/)/,route=>route.abort())
   assert.equal((await page.goto(base)).status(),200)
@@ -81,7 +80,7 @@ try{
   assert.equal(await page.locator('.home-search').getAttribute('action'),'/campaigns/')
   await submitSearch(page,'/campaigns/','تقنية',{touch:viewport.width===390})
   await page.locator('#root .site-header .brand').waitFor()
-  assert.equal(await page.locator('input').filter({visible:true}).first().inputValue(),'تقنية')
+  assert.equal(await page.getByRole('textbox',{name:'ابحث عن حملة'}).inputValue(),'تقنية')
   console.log('PASS: campaign search',viewport.width,page.url())
   // Return home from React navigation; it must open the real standalone document.
   await page.locator('.site-header .brand').click()
